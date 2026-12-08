@@ -1,21 +1,97 @@
 <ion-header [translucent]="true">
-  <ion-toolbar>
-    <ion-title> Blank </ion-title>
+  <ion-toolbar color="primary">
+    <ion-title>Monitoreo Ambiental</ion-title>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">Blank</ion-title>
-    </ion-toolbar>
-  </ion-header>
+<ion-content class="ion-padding">
+  <ion-text>
+    <h5>Ubicaciones predefinidas</h5>
+  </ion-text>
 
-  <div id="container">
-    <strong>Ready to create an app?</strong>
-    <p>
-      Start with Ionic
-      <a target="_blank" rel="noopener noreferrer" href="https://ionicframework.com/docs/components">UI Components</a>
-    </p>
+  <ion-grid>
+    <ion-row>
+      <ion-col size="12" size-sm="4" *ngFor="let loc of predefinedLocations">
+        <ion-button expand="block" fill="outline" (click)="seleccionarUbicacion(loc.lat, loc.lon)">
+          {{ loc.name }}
+        </ion-button>
+      </ion-col>
+    </ion-row>
+  </ion-grid>
+
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Coordenadas manuales</ion-card-title>
+      <ion-card-subtitle>Ingresa latitud y longitud</ion-card-subtitle>
+    </ion-card-header>
+
+    <ion-card-content>
+      <ion-grid>
+        <ion-row>
+          <ion-col size="12" size-sm="6">
+            <ion-input
+              label="Latitud"
+              label-placement="floating"
+              fill="outline"
+              type="number"
+              [(ngModel)]="latitudeInput">
+            </ion-input>
+          </ion-col>
+
+          <ion-col size="12" size-sm="6">
+            <ion-input
+              label="Longitud"
+              label-placement="floating"
+              fill="outline"
+              type="number"
+              [(ngModel)]="longitudeInput">
+            </ion-input>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+
+      <ion-button expand="block" class="ion-margin-top" (click)="consultarManual()">
+        Consultar telemetría
+      </ion-button>
+    </ion-card-content>
+  </ion-card>
+
+  <div *ngIf="isLoading" class="ion-text-center ion-padding">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p>Cargando datos climáticos...</p>
   </div>
+
+  <ion-text color="danger" *ngIf="errorMessage">
+    <p class="ion-text-center">{{ errorMessage }}</p>
+  </ion-text>
+
+  <ion-card *ngIf="weatherData && !isLoading">
+    <ion-card-header color="secondary">
+      <ion-card-title>Variables en tiempo real</ion-card-title>
+      <ion-card-subtitle>
+        Lat: {{ weatherData.latitude }} | Lon: {{ weatherData.longitude }}
+      </ion-card-subtitle>
+    </ion-card-header>
+
+    <ion-card-content>
+      <ion-grid>
+        <ion-row>
+          <ion-col size="12" size-md="4" class="ion-text-center">
+            <h4>Temperatura</h4>
+            <h2>{{ weatherData.current.temperature_2m }} {{ weatherData.current_units.temperature_2m }}</h2>
+          </ion-col>
+
+          <ion-col size="12" size-md="4" class="ion-text-center">
+            <h4>Humedad relativa</h4>
+            <h2>{{ weatherData.current.relative_humidity_2m }} {{ weatherData.current_units.relative_humidity_2m }}</h2>
+          </ion-col>
+
+          <ion-col size="12" size-md="4" class="ion-text-center">
+            <h4>Velocidad del viento</h4>
+            <h2>{{ weatherData.current.wind_speed_10m }} {{ weatherData.current_units.wind_speed_10m }}</h2>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+    </ion-card-content>
+  </ion-card>
 </ion-content>
