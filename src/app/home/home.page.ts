@@ -1,10 +1,12 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import {
   IonHeader,
   IonToolbar,
   IonTitle,
+  IonButtons,
   IonContent,
   IonText,
   IonGrid,
@@ -20,9 +22,15 @@ import {
   IonSpinner,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { thermometerOutline, waterOutline, compassOutline } from 'ionicons/icons';
+import {
+  thermometerOutline,
+  waterOutline,
+  compassOutline,
+  logOutOutline,
+} from 'ionicons/icons';
 import { WeatherService } from '../services/weather';
 import { WeatherResponse } from '../models/weather.interface';
+import { AuthService } from '../services/auth.service';
 
 interface PredefinedLocation {
   name: string;
@@ -41,6 +49,7 @@ interface PredefinedLocation {
     IonHeader,
     IonToolbar,
     IonTitle,
+    IonButtons,
     IonContent,
     IonText,
     IonGrid,
@@ -72,29 +81,66 @@ export class HomePage implements OnInit {
 
   constructor(
     private weatherService: WeatherService,
+    private authService: AuthService,
+    private router: Router,
     private cdr: ChangeDetectorRef
   ) {
-    addIcons({ thermometerOutline, waterOutline, compassOutline });
+    addIcons({
+      thermometerOutline,
+      waterOutline,
+      compassOutline,
+      logOutOutline,
+    });
   }
 
   ngOnInit(): void {
     this.consultarClima(this.latitudeInput, this.longitudeInput);
   }
 
+  cerrarSesion(): void {
+    this.authService.logout();
+    this.router.navigateByUrl('/login', { replaceUrl: true });
+  }
+
+  private coordenadasEnRango(lat: number, lon: number): boolean {
+    return (
+      !Number.isNaN(lat) &&
+      !Number.isNaN(lon) &&
+      lat >= -90 &&
+      lat <= 90 &&
+      lon >= -180 &&
+      lon <= 180
+    );
+  }
+
   consultarManual(): void {
+    const lat = Number(this.latitudeInput);
+    const lon = Number(this.longitudeInput);
+
     if (
-      this.latitudeInput !== null &&
-      this.latitudeInput !== undefined &&
-      this.longitudeInput !== null &&
-      this.longitudeInput !== undefined &&
-      !Number.isNaN(Number(this.latitudeInput)) &&
-      !Number.isNaN(Number(this.longitudeInput))
+      this.latitudeInput === null ||
+      this.latitudeInput === undefined ||
+      String(this.latitudeInput).trim() === '' ||
+      this.longitudeInput === null ||
+      this.longitudeInput === undefined ||
+      String(this.longitudeInput).trim() === '' ||
+      Number.isNaN(lat) ||
+      Number.isNaN(lon)
     ) {
-      this.consultarClima(Number(this.latitudeInput), Number(this.longitudeInput));
-    } else {
-      this.errorMessage = 'Por favor ingresa valores numéricos válidos de latitud y longitud.';
+      this.errorMessage =
+        'Por favor ingresa valores numéricos válidos de latitud y longitud.';
       this.cdr.detectChanges();
+      return;
     }
+
+    if (!this.coordenadasEnRango(lat, lon)) {
+      this.errorMessage =
+        'Coordenadas fuera de rango: la latitud debe estar entre -90 y 90, y la longitud entre -180 y 180.';
+      this.cdr.detectChanges();
+      return;
+    }
+
+    this.consultarClima(lat, lon);
   }
 
   seleccionarUbicacion(lat: number, lon: number): void {
@@ -104,6 +150,14 @@ export class HomePage implements OnInit {
   }
 
   private consultarClima(lat: number, lon: number): void {
+    if (!this.coordenadasEnRango(lat, lon)) {
+      this.errorMessage =
+        'Coordenadas fuera de rango: la latitud debe estar entre -90 y 90, y la longitud entre -180 y 180.';
+      this.isLoading = false;
+      this.cdr.detectChanges();
+      return;
+    }
+
     this.isLoading = true;
     this.errorMessage = '';
     this.cdr.detectChanges();

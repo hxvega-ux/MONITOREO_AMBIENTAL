@@ -1,0 +1,60 @@
+<ion-content class="ion-padding">
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Monitoreo Ambiental</ion-card-title>
+      <ion-card-subtitle>Inicia sesión para acceder a la telemetría</ion-card-subtitle>
+    </ion-card-header>
+
+    <ion-card-content>
+      <ion-item>
+        <ion-input
+          label="Usuario"
+          labelPlacement="stacked"
+          type="text"
+          [(ngModel)]="username"
+          placeholder="Ej. admin"
+        ></ion-input>
+      </ion-item>
+
+      <ion-item>
+        <ion-input
+          label="Contraseña"
+          labelPlacement="stacked"
+          type="password"
+          [(ngModel)]="password"
+          placeholder="Ingresa tu clave"
+        ></ion-input>
+      </ion-item>
+
+      <ion-text color="danger" *ngIf="errorMessage">
+        <p>{{ errorMessage }}</p>
+      </ion-text>
+
+      <ion-button expand="block" (click)="onLogin()">
+        Iniciar sesión
+      </ion-button>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-card>
+    <ion-card-header>
+      <ion-card-subtitle>Usuarios de prueba (clic para autocompletar)</ion-card-subtitle>
+    </ion-card-header>
+
+    <ion-card-content>
+      <ion-item
+        button
+        *ngFor="let u of usuariosPrueba"
+        (click)="usarCredencial(u)"
+      >
+        <div>
+          <strong>{{ u.username }}</strong>
+          <span> ({{ u.rol }})</span>
+          <div>
+            <small>{{ u.nombre }} — Clave: {{ u.password }}</small>
+          </div>
+        </div>
+      </ion-item>
+    </ion-card-content>
+  </ion-card>
+</ion-content>
